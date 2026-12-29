@@ -87,7 +87,7 @@ Boolean dials: `readOnly`, `force`. All other dials are non-empty strings. Durat
 `timeout` use `h`/`m`/`s` (e.g. `30m`) and must fit the relay watchdog ceiling (~24.8 days).
 Do not combine `readOnly: true` with a write-capable `sandbox` / `permissionMode` / `force`.
 `model` / `provider` must match the bound relay’s token rules (e.g. Claude
-rejects spaces; Grok/Pi/Oh My Pi/Codex/Command Code/Muse use a shell-safe token set — Windows `shell:true`
+rejects spaces; Grok/Pi/Oh My Pi/Codex/Command Code/Muse use a shell-safe token set. Windows `shell:true`
 launches, and Oh My Pi's and Muse's flag-injection defense even without a shell).
 
 ## Helpers

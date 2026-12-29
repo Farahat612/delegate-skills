@@ -459,7 +459,7 @@ Per skill — platform, CLI version, and what the run exercised:
   whole-process-tree timeout/abort cleanup. No live run is recorded: on the machine the relay was
   written on, OpenClaw's agent database needed `openclaw doctor --fix`, which migrates the user's own
   state and was not run. The envelope field names come from the documentation, not from a run.
-- `vibe-delegate` — contract-tested only: argument validation, bounded version
+- `vibe-delegate`: contract-tested only: argument validation, bounded version
   preflight, missing binary, result parsing, and whole-process-tree timeout/abort cleanup. No
   end-to-end run is recorded here.
 - `cline-delegate` — macOS, `cline` 3.0.52: current-binary unauthenticated plan probe reached

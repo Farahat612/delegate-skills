@@ -27,12 +27,12 @@ Example lane: **feature** → implementer `grok`, model `fake/model`, effort `hi
 ## When NOT to use this
 
 - The user wants a task implemented — use the matching `*-delegate` skill instead.
-- A one-off model change on a single dispatch — pass `--model` / `--effort` on that relay.
+- A one-off model change on a single dispatch: pass `--model` / `--effort` on that relay.
 
 ## Hard rules
 
 1. Every lane **must** include `implementer`.
-2. Put dials on the same object (`model`, `effort`, …) only if that implementer supports them — see [references/schema.md](references/schema.md).
+2. Put dials on the same object (`model`, `effort`, …) only if that implementer supports them. See [references/schema.md](references/schema.md).
 3. Show a human-readable lane table **and** the full JSON before every write; re-show after every tweak.
 4. Write **only** after an explicit approval (“yes”, “approve”, “write it”).
 5. Ask scope unless already clear: **global** (all projects) vs **this repo only**. Never create a project file just because cwd is a git repo. If there is no git repo, default to global and say so.
@@ -141,7 +141,7 @@ Show:
 
 | Lane | Implementer | Model | Effort | Basis | Source (if updating) |
 | --- | --- | --- | --- | --- | --- |
-| feature | grok | fake/model | high | your answer | — |
+| feature | grok | fake/model | high | your answer | - |
 | tests | codex | — | — | usage data | — |
 | ui | claude | — | — | my opinion (implementer) | — |
 
