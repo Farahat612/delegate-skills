@@ -33,7 +33,6 @@ import {
   MUSE_EFFORT,
   HERMES_EFFORT,
   OPENCLAW_THINKING,
-  COPILOT_EFFORT,
   OMP_THINKING,
   CODEX_SANDBOX,
   CONFIG_VERSION,
@@ -163,15 +162,6 @@ function validateLane(name, lane, label) {
     const valueError = validateDialValue(impl.key, field, lane[field], name, label);
     if (valueError) return valueError;
   }
-  if (impl.key === "opencode") {
-    if (typeof lane.model !== "string" || !lane.model) {
-      return `${label}: lane ${name}: opencode requires model (provider/model)`;
-    }
-    const separator = lane.model.indexOf("/");
-    if (separator <= 0 || !/[^/]/.test(lane.model.slice(separator + 1))) {
-      return `${label}: lane ${name}.model must be provider/model (e.g. opencode/grok)`;
-    }
-  }
   const autonomyError = validateAutonomyConsistency(impl.key, lane, name, label);
   if (autonomyError) return autonomyError;
   return null;
@@ -228,9 +218,6 @@ function validateDialValue(implementer, field, value, laneName, label) {
     if (implementer === "claude" && !CLAUDE_EFFORT.includes(value)) {
       return `${label}: lane ${laneName}.effort must be one of: ${CLAUDE_EFFORT.join(", ")}`;
     }
-    if (implementer === "copilot" && !COPILOT_EFFORT.includes(value)) {
-      return `${label}: lane ${laneName}.effort must be one of: ${COPILOT_EFFORT.join(", ")}`;
-    }
     if (implementer === "omp" && !OMP_THINKING.includes(value)) {
       return `${label}: lane ${laneName}.effort must be one of: ${OMP_THINKING.join(", ")}`;
     }
@@ -268,13 +255,6 @@ function validateDialValue(implementer, field, value, laneName, label) {
   if (field === "permissionMode" && implementer === "zcode" && !ZCODE_MODE.includes(value)) {
     return `${label}: lane ${laneName}.permissionMode must be one of: ${ZCODE_MODE.join(", ")}`;
   }
-  if (field === "variant") {
-    // The variant may reach a win32 shell:true launch (opencode 1.x --variant); reject cmd metacharacters.
-    if (!MODEL_TOKEN.shellSafe.test(value)) {
-      return `${label}: lane ${laneName}.variant has unsupported characters (allowed: letters, digits, . _ : / -)`;
-    }
-    return null;
-  }
   if (field === "model" || field === "provider") {
     const modelError = validateModelOrProvider(implementer, field, value, laneName, label);
     if (modelError) return modelError;
@@ -294,10 +274,6 @@ function validateModelOrProvider(implementer, field, value, laneName, label) {
   } else if (implementer === "cursor") {
     pattern = MODEL_TOKEN.cursor;
     hint = "letters, digits, . _ : @ / [ ] , = -";
-  } else if (implementer === "opencode") {
-    // opencode 2.x carries the variant inside the model value as provider/model#variant.
-    pattern = MODEL_TOKEN.opencode;
-    hint = "letters, digits, . _ : @ ~ / # -";
   } else if (
     implementer === "grok" ||
     implementer === "pi" ||

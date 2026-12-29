@@ -9,8 +9,8 @@
  * On success, prints JSON:
  *   { "lane", "source", "implementer", "skill", "dials": { ...relay-native fields } }
  *
- * `dials` uses field names the target relay understands (e.g. grok gets `autonomy`,
- * opencode gets `agent` for read-only). Relays apply dials only where a CLI flag
+ * `dials` uses field names the target relay understands (e.g. grok gets `autonomy`).
+ * Relays apply dials only where a CLI flag
  * did not already set the field.
  *
  * Node built-ins only.
@@ -97,10 +97,6 @@ function normalizeDials(implementerKey, raw) {
     if (dials.sandbox === undefined) dials.sandbox = "read-only";
     delete dials.readOnly;
   }
-  if (implementerKey === "opencode" && dials.readOnly === true) {
-    dials.agent = "plan";
-    delete dials.readOnly;
-  }
   if (implementerKey === "qoder" && dials.readOnly === true) {
     if (dials.permissionMode === undefined) dials.permissionMode = "plan";
     delete dials.readOnly;
@@ -128,7 +124,6 @@ export function mergeDials(opts, dials, flagged) {
     if (field === "autonomy" && (flagged.has("autonomy") || flagged.has("sandbox") || flagged.has("readOnly"))) {
       continue;
     }
-    if (field === "agent" && (flagged.has("agent") || flagged.has("readOnly"))) continue;
     if (field === "permissionMode" && (flagged.has("permissionMode") || flagged.has("readOnly"))) continue;
     if (
       field === "planOnly" &&

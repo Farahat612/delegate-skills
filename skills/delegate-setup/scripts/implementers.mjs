@@ -12,7 +12,7 @@
  * Node built-ins only. No network, credentials, or telemetry.
  */
 
-/** @typedef {"model"|"effort"|"variant"|"timeout"|"readOnly"|"sandbox"|"permissionMode"|"force"|"provider"} Dial */
+/** @typedef {"model"|"effort"|"timeout"|"readOnly"|"sandbox"|"permissionMode"|"force"|"provider"} Dial */
 
 /**
  * @type {readonly {
@@ -133,23 +133,6 @@ export const IMPLEMENTERS = Object.freeze([
     // default and --yolo, and --permission-mode does not change either.
     supports: ["model", "effort", "timeout", "readOnly"],
     winShell: false,
-  },
-  {
-    key: "opencode",
-    skill: "opencode-delegate",
-    binary: "opencode",
-    versionArgs: ["--version"],
-    // Exits 0 with an empty list too; a "●" row is the only auth signal, so a clean run
-    // without one is the logged-out state, not an ambiguous miss.
-    authProbe: { args: ["auth", "list"], successPattern: /^●\s/m, missMeansFalse: true },
-    modelProbe: { args: ["models"], format: "lines" },
-    // No usage probe: the session files under ~/.local/share/opencode/storage stopped
-    // being written when OpenCode moved to opencode.db, and a session count from that
-    // database would mean opening conversation content.
-    usageProbe: null,
-    // OpenCode reasoning intensity is --variant, not --effort.
-    supports: ["model", "variant", "timeout", "readOnly"],
-    winShell: true,
   },
   {
     key: "agy",
@@ -335,21 +318,6 @@ export const IMPLEMENTERS = Object.freeze([
     winShell: false,
   },
   {
-    key: "copilot",
-    skill: "copilot-delegate",
-    binary: "copilot",
-    versionArgs: ["version"],
-    // No status command exposes login state; copilot login is interactive only
-    // and there is no `copilot auth status` equivalent.
-    authProbe: null,
-    // No credential-free model listing command exists.
-    modelProbe: null,
-    // No documented local session store path is verified.
-    usageProbe: null,
-    supports: ["model", "effort", "timeout", "readOnly"],
-    winShell: true,
-  },
-  {
     key: "warp",
     skill: "warp-delegate",
     binary: "oz",
@@ -467,7 +435,6 @@ export const IMPLEMENTER_BY_KEY = Object.freeze(
 
 export const CLAUDE_EFFORT = Object.freeze(["low", "medium", "high", "xhigh", "max", "ultracode"]);
 export const AGY_EFFORT = Object.freeze(["low", "medium", "high"]);
-export const COPILOT_EFFORT = Object.freeze(["low", "medium", "high", "xhigh", "max"]);
 export const OMP_THINKING = Object.freeze(["off", "auto", "minimal", "low", "medium", "high", "xhigh", "max"]);
 export const MUSE_EFFORT = Object.freeze(["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"]);
 export const HERMES_EFFORT = Object.freeze(["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"]);
@@ -503,8 +470,6 @@ export const MODEL_TOKEN = Object.freeze({
   cursor: /^[A-Za-z0-9][A-Za-z0-9._:@\/\[\]\,=-]*$/,
   /** Keep in lockstep with grok/pi/codex/commandcode shell-safe tokens. */
   shellSafe: /^[A-Za-z0-9][A-Za-z0-9._:\/-]*$/,
-  /** Keep in lockstep with opencode-delegate MODEL_TOKEN: adds # for provider/model#variant (opencode 2.x), plus @ and ~ for catalog ids (@cf/..., model@default, ~vendor/model-latest). */
-  opencode: /^[A-Za-z0-9][A-Za-z0-9._:@~\/#-]*$/,
 });
 
 export const CONFIG_VERSION = "delegate-fleet.v1";
@@ -512,7 +477,6 @@ export const LANE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 export const ALL_DIALS = Object.freeze([
   "model",
   "effort",
-  "variant",
   "timeout",
   "readOnly",
   "sandbox",

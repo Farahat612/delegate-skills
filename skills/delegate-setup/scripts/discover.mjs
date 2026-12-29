@@ -176,7 +176,7 @@ function runProbe(launch, args, useShell) {
   return useShell ? execSync(command, options) : execFileSync(command, probeArgs, options);
 }
 
-/** Probe output is colorized (opencode); patterns match the plain text. */
+/** Probe output may be colorized; patterns match the plain text. */
 function stripAnsi(text) {
   return text.replace(/\x1b\[[0-9;]*m/g, "");
 }

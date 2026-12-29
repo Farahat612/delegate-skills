@@ -246,7 +246,7 @@ The lifecycle fixture runs for 65 seconds and emits noisy stdout/stderr, while a
 MCP tool invocation, zero intermediate notifications and one completion response. Lifecycle tests
 cover opaque bytes, failure, watchdogs, abort/tree cleanup, cancelled waits, restart recovery,
 configured admission and duplicate claims. Integration fixtures exercise common arguments, native resume/add-dir handling and watchdogs
-for all 17 unchanged relays. AGY, Codex, ZCode, Cline and OpenCode additionally have successful
+for all 15 unchanged relays. AGY, Codex, ZCode and Cline additionally have successful
 completion fixtures. Results remain opaque to the adapter; malformed JSON with exit zero is
 returned unchanged, while a missing result file fails. These tests use fake CLIs; no account login or real delegation is performed.
 
@@ -289,12 +289,10 @@ do not support that flag still reject it themselves. No provider translation bel
 | cline | unsupported | no | success + timeout |
 | codex | --session, --resume-last | no | success + timeout |
 | commandcode | --session, --continue-last | no | timeout |
-| copilot | --session, --resume-last | no | timeout |
 | cursor | --session, --resume-last | yes | timeout |
 | grok | --session, --resume-last | no | timeout |
 | kimi | --session, --resume-last | yes | timeout |
 | omp | --session, --resume-last | no | timeout |
-| opencode | --session, --resume-last | no | success + timeout |
 | pi | --session, --resume-last | no | timeout |
 | qoder | --resume, --resume-last | yes | timeout |
 | vibe | --session, --resume-last | no | timeout |

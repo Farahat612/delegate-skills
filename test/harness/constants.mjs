@@ -1,12 +1,11 @@
 import { join } from "node:path";
 
-export const SKILLS = ["claude", "cline", "codex", "opencode", "agy", "grok", "kimi", "muse", "qoder", "vibe", "cursor", "pi", "omp", "aider", "copilot", "warp", "zcode", "commandcode", "devin", "hermes", "openclaw"];
+export const SKILLS = ["claude", "cline", "codex", "agy", "grok", "kimi", "muse", "qoder", "vibe", "cursor", "pi", "omp", "aider", "warp", "zcode", "commandcode", "devin", "hermes", "openclaw"];
 
 export const EXTRA_ARGS = {
   claude: [],
   cline: [],
   codex: [],
-  opencode: ["--model", "fake/model"],
   agy: [],
   grok: [],
   kimi: [],
@@ -17,7 +16,6 @@ export const EXTRA_ARGS = {
   pi: [],
   omp: [],
   aider: [],
-  copilot: [],
   warp: [],
   zcode: [],
   commandcode: [],

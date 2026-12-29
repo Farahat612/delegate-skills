@@ -9,9 +9,9 @@ One concept: **lanes**. A lane names an implementer and optional dials.
   "version": "delegate-fleet.v1",
   "lanes": {
     "feature": {
-      "implementer": "opencode",
-      "model": "opencode/grok",
-      "variant": "high"
+      "implementer": "grok",
+      "model": "fake/model",
+      "effort": "high"
     },
     "tests": {
       "implementer": "grok",
@@ -50,7 +50,6 @@ later-edited project config fails closed until it is reviewed and written again 
 | `cline` | cline-delegate | `cline` | provider, model, timeout |
 | `codex` | codex-delegate | `codex` | model, effort, sandbox, timeout, readOnly |
 | `commandcode` | commandcode-delegate | `cmd` | model, effort, timeout, readOnly |
-| `opencode` | opencode-delegate | `opencode` | model, **variant**, timeout, readOnly |
 | `agy` | agy-delegate | `agy` | model, effort, timeout, readOnly |
 | `grok` | grok-delegate | `grok` | model, effort, sandbox, timeout, readOnly |
 | `kimi` | kimi-delegate | `kimi` | model, timeout |
@@ -61,7 +60,6 @@ later-edited project config fails closed until it is reviewed and written again 
 | `pi` | pi-delegate | `pi` | provider, model, timeout, readOnly |
 | `omp` | omp-delegate | `omp` | provider, model, **effort** (`--thinking`), timeout, readOnly |
 | `aider` | aider-delegate | `aider` | model, timeout, readOnly |
-| `copilot` | copilot-delegate | `copilot` | model, effort, timeout, readOnly |
 | `warp` | warp-delegate | `oz` | model, timeout |
 | `zcode` | zcode-delegate | `zcode` | permissionMode, timeout, readOnly |
 | `devin` | devin-delegate | `devin` | model, timeout, readOnly |
@@ -81,18 +79,15 @@ their relays refuse `--read-only` and a lane that sets `readOnly` on them fails 
 account from the environment (`HERMES_HOME`; `OPENCLAW_STATE_DIR` and `OPENCLAW_CONFIG_PATH`), not from a lane
 dial.
 
-OpenCode uses `variant` for reasoning intensity, not `effort`. Do not write `effort` on an `opencode` lane.
 Muse `effort` is `--reasoning-effort` (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `ultra`). Muse `--provider echo|meta` is relay-only — do not write `provider` on a `muse` lane.
 Oh My Pi (`omp`) uses the lane `effort` dial for omp's `--thinking` (`off`, `auto`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`). Do not write `thinking` as a lane field.
-OpenCode lanes **require** `model` in `provider/model` form, with a non-empty provider before the first
-`/` and at least one non-`/` character after it. Cline accepts `provider` and `model` as separate
-dials and does not impose that shape.
+Cline accepts `provider` and `model` as separate dials.
 
 Boolean dials: `readOnly`, `force`. All other dials are non-empty strings. Duration strings for
 `timeout` use `h`/`m`/`s` (e.g. `30m`) and must fit the relay watchdog ceiling (~24.8 days).
 Do not combine `readOnly: true` with a write-capable `sandbox` / `permissionMode` / `force`.
-`model` / `provider` / OpenCode `variant` must match the bound relay’s token rules (e.g. Claude
-rejects spaces; Grok/Pi/Oh My Pi/OpenCode/Codex/Command Code/Muse use a shell-safe token set — Windows `shell:true`
+`model` / `provider` must match the bound relay’s token rules (e.g. Claude
+rejects spaces; Grok/Pi/Oh My Pi/Codex/Command Code/Muse use a shell-safe token set — Windows `shell:true`
 launches, and Oh My Pi's and Muse's flag-injection defense even without a shell).
 
 ## Helpers

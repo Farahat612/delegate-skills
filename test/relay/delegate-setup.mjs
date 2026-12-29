@@ -266,10 +266,10 @@ if (observation === "models") {
     const good = {
       version: "delegate-fleet.v1",
       lanes: {
-        feature: { implementer: "opencode", model: "opencode/grok", variant: "high" },
+        feature: { implementer: "grok", model: "fake/model", effort: "high" },
         tests: { implementer: "grok", effort: "medium" },
         "codex-review": { implementer: "codex", readOnly: true },
-        "opencode-review": { implementer: "opencode", model: "opencode/grok", readOnly: true },
+        "grok-review": { implementer: "grok", readOnly: true },
         "muse-review": { implementer: "muse", readOnly: true, effort: "high" },
       },
     };
@@ -281,30 +281,6 @@ if (observation === "models") {
       env: process.env,
     });
     h.check("config validate accepts a good map", validate.status === 0);
-
-    const bareOpenCode = {
-      version: "delegate-fleet.v1",
-      lanes: { feature: { implementer: "opencode" } },
-    };
-    const bareOpenCodeFile = join(cfgRepo, "bare-opencode.json");
-    writeFileSync(bareOpenCodeFile, `${JSON.stringify(bareOpenCode)}\n`);
-    const rejectBare = spawnSync(process.execPath, [join(setupDir, "config.mjs"), "validate", bareOpenCodeFile], {
-      encoding: "utf8",
-      env: process.env,
-    });
-    h.check("config validate requires model on opencode", rejectBare.status === 2);
-
-    const bareModel = {
-      version: "delegate-fleet.v1",
-      lanes: { feature: { implementer: "opencode", model: "grok" } },
-    };
-    const bareModelFile = join(cfgRepo, "bare-model.json");
-    writeFileSync(bareModelFile, `${JSON.stringify(bareModel)}\n`);
-    const rejectBareModel = spawnSync(process.execPath, [join(setupDir, "config.mjs"), "validate", bareModelFile], {
-      encoding: "utf8",
-      env: process.env,
-    });
-    h.check("config validate requires provider/model for opencode", rejectBareModel.status === 2);
 
     const museProvider = {
       version: "delegate-fleet.v1",
@@ -331,28 +307,6 @@ if (observation === "models") {
     });
     h.check("config validate rejects unknown muse effort",
       rejectMuseEffort.status === 2 && /none, minimal, low/.test(rejectMuseEffort.stderr));
-
-    for (const [model, boundary] of [
-      ["opencode/", "after"],
-      ["/grok", "before"],
-      ["opencode//", "after"],
-    ]) {
-      const malformedModel = {
-        version: "delegate-fleet.v1",
-        lanes: { feature: { implementer: "opencode", model } },
-      };
-      const malformedModelFile = join(cfgRepo, `malformed-opencode-model-${boundary}-${model.length}.json`);
-      writeFileSync(malformedModelFile, `${JSON.stringify(malformedModel)}\n`);
-      const rejected = spawnSync(
-        process.execPath,
-        [join(setupDir, "config.mjs"), "validate", malformedModelFile],
-        { encoding: "utf8", env: process.env },
-      );
-      h.check(
-        `config validate requires model text ${boundary} the opencode provider separator (${model})`,
-        rejected.status === 2,
-      );
-    }
 
     const hugeTimeout = {
       version: "delegate-fleet.v1",
@@ -431,79 +385,6 @@ if (observation === "models") {
     );
     h.check("codex relay rejects shell-unsafe --model", unsafeCodexFlag.status === 2);
 
-    const badVariant = {
-      version: "delegate-fleet.v1",
-      lanes: { feature: { implementer: "opencode", model: "opencode/grok", variant: "high & whoami" } },
-    };
-    const badVariantFile = join(cfgRepo, "bad-variant.json");
-    writeFileSync(badVariantFile, `${JSON.stringify(badVariant)}\n`);
-    const rejectVariant = spawnSync(
-      process.execPath,
-      [join(setupDir, "config.mjs"), "validate", badVariantFile],
-      { encoding: "utf8", env: process.env },
-    );
-    h.check(
-      "config validate rejects shell-unsafe opencode variant",
-      rejectVariant.status === 2 && /variant/.test(rejectVariant.stderr),
-    );
-    const unsafeVariantFlag = spawnSync(
-      process.execPath,
-      [h.relayPath("opencode"), "--brief", h.briefPath, "--model", "opencode/grok", "--variant", "high & whoami"],
-      { encoding: "utf8", env: h.baseEnv },
-    );
-    h.check("opencode relay rejects shell-unsafe --variant", unsafeVariantFlag.status === 2);
-
-    // OpenCode catalog ids carry '@' and '~', neither of which is a shell metacharacter.
-    for (const [shape, model] of [
-      ["Workers AI @cf/", "cloudflare-workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast"],
-      ["Vertex @default", "google-vertex-anthropic/claude-opus-4-8@default"],
-      ["region @eu", "requesty/gpt-6.1-sol@eu"],
-      ["OpenRouter ~latest", "openrouter/~anthropic/claude-sonnet-latest"],
-    ]) {
-      const catalogModel = {
-        version: "delegate-fleet.v1",
-        lanes: { feature: { implementer: "opencode", model } },
-      };
-      const catalogModelFile = join(cfgRepo, `catalog-opencode-model-${shape.replace(/\W+/g, "-")}.json`);
-      writeFileSync(catalogModelFile, `${JSON.stringify(catalogModel)}\n`);
-      const acceptCatalogModel = spawnSync(
-        process.execPath,
-        [join(setupDir, "config.mjs"), "validate", catalogModelFile],
-        { encoding: "utf8", env: process.env },
-      );
-      h.check(`config validate accepts opencode catalog model id (${shape})`, acceptCatalogModel.status === 0);
-    }
-    // '@' and '~' must not open the door to cmd.exe metacharacters ('&', '%') riding alongside them.
-    for (const [index, model] of ["x/@cf & whoami", "x/~%PATH%"].entries()) {
-      const badOpenCodeModel = {
-        version: "delegate-fleet.v1",
-        lanes: { feature: { implementer: "opencode", model } },
-      };
-      const badOpenCodeModelFile = join(cfgRepo, `bad-opencode-model-${index}.json`);
-      writeFileSync(badOpenCodeModelFile, `${JSON.stringify(badOpenCodeModel)}\n`);
-      const rejectOpenCodeModel = spawnSync(
-        process.execPath,
-        [join(setupDir, "config.mjs"), "validate", badOpenCodeModelFile],
-        { encoding: "utf8", env: process.env },
-      );
-      h.check(
-        `config validate rejects shell-unsafe opencode model (${model})`,
-        rejectOpenCodeModel.status === 2 && /unsupported characters/.test(rejectOpenCodeModel.stderr),
-      );
-    }
-
-    const badEffort = {
-      version: "delegate-fleet.v1",
-      lanes: { feature: { implementer: "opencode", model: "opencode/grok", effort: "high" } },
-    };
-    const badFile = join(cfgRepo, "bad.json");
-    writeFileSync(badFile, `${JSON.stringify(badEffort)}\n`);
-    const rejectEffort = spawnSync(process.execPath, [join(setupDir, "config.mjs"), "validate", badFile], {
-      encoding: "utf8",
-      env: process.env,
-    });
-    h.check("config validate rejects effort on opencode", rejectEffort.status === 2);
-
     const badClaude = {
       version: "delegate-fleet.v1",
       lanes: { feature: { implementer: "claude", effort: "banana" } },
@@ -528,19 +409,6 @@ if (observation === "models") {
     });
     h.check("config validate rejects unknown Agy effort",
       rejectAgy.status === 2 && /low, medium, high/.test(rejectAgy.stderr));
-
-    const badCopilot = {
-      version: "delegate-fleet.v1",
-      lanes: { feature: { implementer: "copilot", effort: "foo" } },
-    };
-    const badCopilotFile = join(cfgRepo, "bad-copilot.json");
-    writeFileSync(badCopilotFile, `${JSON.stringify(badCopilot)}\n`);
-    const rejectCopilot = spawnSync(process.execPath, [join(setupDir, "config.mjs"), "validate", badCopilotFile], {
-      encoding: "utf8",
-      env: process.env,
-    });
-    h.check("config validate rejects unknown copilot effort",
-      rejectCopilot.status === 2 && /low, medium, high, xhigh, max/.test(rejectCopilot.stderr));
 
     const badOmp = {
       version: "delegate-fleet.v1",
@@ -579,7 +447,7 @@ if (observation === "models") {
     // Phase 2: --lane resolve / mismatch / flag override (global map only so far).
     const laneResolve = spawnSync(
       process.execPath,
-      [join(setupDir, "lane.mjs"), "resolve", "--cwd", cfgRepo, "--lane", "feature", "--implementer", "opencode"],
+      [join(setupDir, "lane.mjs"), "resolve", "--cwd", cfgRepo, "--lane", "feature", "--implementer", "grok"],
       { encoding: "utf8", env: process.env },
     );
     let laneJson = null;
@@ -589,11 +457,11 @@ if (observation === "models") {
       laneJson = null;
     }
     h.check(
-      "lane resolve: feature → opencode dials",
+      "lane resolve: feature → grok dials",
       laneResolve.status === 0 &&
-        laneJson?.implementer === "opencode" &&
-        laneJson?.dials?.model === "opencode/grok" &&
-        laneJson?.dials?.variant === "high" &&
+        laneJson?.implementer === "grok" &&
+        laneJson?.dials?.model === "fake/model" &&
+        laneJson?.dials?.effort === "high" &&
         laneJson?.source === "global",
     );
 
@@ -670,13 +538,13 @@ if (observation === "models") {
     );
     h.check(
       "lane resolve: wrong implementer fails loud",
-      laneMismatchResolve.status === 2 && /use opencode-delegate/.test(laneMismatchResolve.stderr),
+      laneMismatchResolve.status === 2 && /use grok-delegate/.test(laneMismatchResolve.stderr),
     );
 
     const laneBrief = join(cfgRepo, "lane-brief.txt");
     writeFileSync(laneBrief, "fleet lane smoke brief\n");
-    const laneOut = join(cfgRepo, "out-lane-opencode");
-    const laneArgsFile = join(cfgRepo, "args-lane-opencode.json");
+    const laneOut = join(cfgRepo, "out-lane-grok");
+    const laneArgsFile = join(cfgRepo, "args-lane-grok.json");
     mkdirSync(laneOut, { recursive: true });
     // h.baseEnv snapped process.env before this block cleared XDG_CONFIG_HOME — drop it again.
     const fleetEnv = { ...h.baseEnv, HOME: cfgHome, USERPROFILE: cfgHome };
@@ -797,7 +665,7 @@ if (observation === "models") {
     const laneDispatch = spawnSync(
       process.execPath,
       [
-        h.relayPath("opencode"),
+        h.relayPath("grok"),
         "--brief", laneBrief,
         "--cd", cfgRepo,
         "--out-dir", laneOut,
@@ -809,22 +677,20 @@ if (observation === "models") {
           ...fleetEnv,
           SMOKE_MODE: "capture",
           SMOKE_ARGS_FILE: laneArgsFile,
-          SMOKE_VERSION: "opencode v2.0.11",
         },
       },
     );
     const laneArgs = existsSync(laneArgsFile) ? JSON.parse(readFileSync(laneArgsFile, "utf8")) : [];
-    // opencode 2.x has no --variant flag: the relay joins the dials as --model provider/model#variant.
-    h.check("relay --lane: opencode applies model+variant from lane",
+    h.check("relay --lane: grok applies model+effort from lane",
       laneDispatch.status === 0 &&
-        h.pair(laneArgs, "--model", "opencode/grok#high") &&
-        !laneArgs.includes("--variant"));
+        h.pair(laneArgs, "--model", "fake/model") &&
+        h.pair(laneArgs, "--effort", "high"));
     h.check("relay --lane: result records lane provenance",
       existsSync(join(laneOut, "result.json")) &&
         h.result(laneOut).lane === "feature" &&
         h.result(laneOut).laneSource === "global" &&
-        h.result(laneOut).model === "opencode/grok" &&
-        h.result(laneOut).variant === "high");
+        h.result(laneOut).model === "fake/model" &&
+        h.result(laneOut).effort === "high");
 
     const codexResumeOut = join(cfgRepo, "out-lane-codex-resume");
     const codexResumeArgsFile = join(cfgRepo, "args-lane-codex-resume.json");
@@ -870,33 +736,33 @@ if (observation === "models") {
         /read-only/.test(codexLaneNetwork.stderr) && !/unknown option/.test(codexLaneNetwork.stderr) &&
         !existsSync(codexLaneNetworkOut));
 
-    const opencodeResumeOut = join(cfgRepo, "out-lane-opencode-resume");
-    const opencodeResumeArgsFile = join(cfgRepo, "args-lane-opencode-resume.json");
-    mkdirSync(opencodeResumeOut, { recursive: true });
-    const opencodeResume = spawnSync(
+    const grokResumeOut = join(cfgRepo, "out-lane-grok-resume");
+    const grokResumeArgsFile = join(cfgRepo, "args-lane-grok-resume.json");
+    mkdirSync(grokResumeOut, { recursive: true });
+    const grokResume = spawnSync(
       process.execPath,
       [
-        h.relayPath("opencode"),
+        h.relayPath("grok"),
         "--brief", laneBrief,
         "--cd", cfgRepo,
-        "--out-dir", opencodeResumeOut,
-        "--lane", "opencode-review",
+        "--out-dir", grokResumeOut,
+        "--lane", "grok-review",
         "--session", "ses_review",
       ],
       {
         encoding: "utf8",
-        env: { ...fleetEnv, SMOKE_MODE: "capture", SMOKE_ARGS_FILE: opencodeResumeArgsFile },
+        env: { ...fleetEnv, SMOKE_MODE: "capture", SMOKE_ARGS_FILE: grokResumeArgsFile },
       },
     );
-    const opencodeResumeArgs = existsSync(opencodeResumeArgsFile)
-      ? JSON.parse(readFileSync(opencodeResumeArgsFile, "utf8"))
+    const grokResumeArgs = existsSync(grokResumeArgsFile)
+      ? JSON.parse(readFileSync(grokResumeArgsFile, "utf8"))
       : [];
-    h.check("relay --lane: OpenCode read-only lane selects plan on resume",
-      opencodeResume.status === 0 &&
-        h.pair(opencodeResumeArgs, "--agent", "plan") &&
-        !opencodeResumeArgs.includes("--auto") &&
-        h.result(opencodeResumeOut).agent === "plan" &&
-        h.result(opencodeResumeOut).resumed === true);
+    h.check("relay --lane: Grok read-only lane selects the read-only sandbox on resume",
+      grokResume.status === 0 &&
+        h.pair(grokResumeArgs, "--resume", "ses_review") &&
+        h.pair(grokResumeArgs, "--sandbox", "read-only") &&
+        grokResumeArgs.indexOf("--resume") < grokResumeArgs.indexOf("--sandbox") &&
+        h.result(grokResumeOut).autonomy === "read-only");
 
     const museReviewOut = join(cfgRepo, "out-lane-muse-review");
     const museReviewArgsFile = join(cfgRepo, "args-lane-muse-review.json");
@@ -937,7 +803,7 @@ if (observation === "models") {
     h.check(
       "relay --lane: wrong skill fails loud (no remap)",
       wrongSkill.status === 2 &&
-        /use opencode-delegate/.test(wrongSkill.stderr) &&
+        /use grok-delegate/.test(wrongSkill.stderr) &&
         !existsSync(join(cfgRepo, "result.json")),
     );
 
@@ -947,13 +813,13 @@ if (observation === "models") {
     const overrideRun = spawnSync(
       process.execPath,
       [
-        h.relayPath("opencode"),
+        h.relayPath("grok"),
         "--brief", laneBrief,
         "--cd", cfgRepo,
         "--out-dir", overrideOut,
         "--lane", "feature",
         "--model", "openai/gpt-test",
-        "--variant", "low",
+        "--effort", "low",
       ],
       {
         encoding: "utf8",
@@ -961,15 +827,14 @@ if (observation === "models") {
           ...fleetEnv,
           SMOKE_MODE: "capture",
           SMOKE_ARGS_FILE: overrideArgsFile,
-          SMOKE_VERSION: "opencode v2.0.11",
         },
       },
     );
     const overrideArgs = existsSync(overrideArgsFile) ? JSON.parse(readFileSync(overrideArgsFile, "utf8")) : [];
     h.check("relay --lane: explicit flags win over lane dials",
       overrideRun.status === 0 &&
-        h.pair(overrideArgs, "--model", "openai/gpt-test#low") &&
-        !overrideArgs.includes("--variant"));
+        h.pair(overrideArgs, "--model", "openai/gpt-test") &&
+        h.pair(overrideArgs, "--effort", "low"));
 
     const projectOnly = {
       version: "delegate-fleet.v1",
@@ -1078,14 +943,14 @@ if (observation === "models") {
     h.check("load outside git uses global only", loadBare.status === 0 && bareEff?.lanes?.feature?.source === "global");
     h.check("load outside git does not invent .delegate", !existsSync(join(bare, ".delegate")));
 
-    // After project whole-lane replace, feature → claude; opencode must fail.
+    // After project whole-lane replace, feature → claude; grok must fail.
     const afterOverlay = spawnSync(
       process.execPath,
-      [h.relayPath("opencode"), "--brief", laneBrief, "--cd", cfgRepo, "--lane", "feature"],
+      [h.relayPath("grok"), "--brief", laneBrief, "--cd", cfgRepo, "--lane", "feature"],
       { encoding: "utf8", env: fleetEnv },
     );
     h.check(
-      "relay --lane: project overlay remaps implementer (opencode fails)",
+      "relay --lane: project overlay remaps implementer (grok fails)",
       afterOverlay.status === 2 && /use claude-delegate/.test(afterOverlay.stderr),
     );
 

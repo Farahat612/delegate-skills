@@ -30,7 +30,7 @@ Use $codex-delegate to have Codex implement the refactor in services/billing/, t
 flowchart LR
   S["$delegate-setup<br/>discover → propose → approve"] --> F["Example fleet"]
   O["Your orchestrator"] --> F
-  F -->|"feature"| A["OpenCode"]
+  F -->|"feature"| A["Grok"]
   F -->|"tests"| B["Codex"]
   F -->|"ui"| C["Cursor"]
   A --> R["Review the diff<br/>Run the gates"]
@@ -48,7 +48,7 @@ flowchart LR
 | [`delegate-setup`](skills/delegate-setup/SKILL.md) | Discover installed CLIs, propose **fleet lanes**, and write global or project config after you approve. Never dispatches work. |
 
 A **fleet** is your set of named lanes. Each **lane** binds a kind of work to one implementer and
-optional dials such as model, effort, or variant. Setup discovers what is available, proposes a compact
+optional dials such as model or effort. Setup discovers what is available, proposes a compact
 fleet, shows you the complete configuration, and writes only after explicit approval.
 
 Configuration can apply globally or to one repository. Once it is ready, dispatch with the matching
@@ -77,12 +77,10 @@ Skip setup when you want one implementer or one-off dials. Pick the skill for a 
 | [`kimi-delegate`](skills/kimi-delegate/SKILL.md) | [Kimi Code](https://moonshotai.github.io/kimi-code/en/) (`kimi`) | `auto permission mode`, always | — [^none] | `--resume-last`, `--session <id>` |
 | [`muse-delegate`](skills/muse-delegate/SKILL.md) | Muse Code (`muse`) | `--disable-approval` (sandbox on); not `--yolo` [^muse] | `--read-only` (`--disable-write` + `--disable-shell`) | `--session <id>` (no headless `--resume-last`) |
 | [`openclaw-delegate`](skills/openclaw-delegate/SKILL.md) | OpenClaw (`openclaw`) | `agent exec` defaults: `coding` tool profile, filesystem tools limited to `--cd`, agent sandbox off unless your config enables it [^openclaw] | none [^openclaw] | none (`agent exec` keeps no session) |
-| [`opencode-delegate`](skills/opencode-delegate/SKILL.md) | [OpenCode](https://opencode.ai) (`opencode`) | agent `build` (`--model` required) | `--read-only` (agent `plan`) | `--resume-last`, `--session <id>` |
 | [`pi-delegate`](skills/pi-delegate/SKILL.md) | [Pi](https://github.com/earendil-works/pi-mono) (`pi`) | full local tools — no sandbox, no permission modes [^none]; project trust opt-in | `--read-only` (`read,grep,find,ls`) | `--resume-last`, `--session <id>` |
 | [`omp-delegate`](skills/omp-delegate/SKILL.md) | [Oh My Pi](https://github.com/can1357/oh-my-pi) (`omp`) | `--yolo` (`tools.approvalMode: yolo`); project `.omp` extras off unless `--approve` | `--read-only` (`read,grep,glob`) | `--resume-last`, `--session <id>` |
 | [`qoder-delegate`](skills/qoder-delegate/SKILL.md) | [Qoder](https://docs.qoder.com/en/cli/quick-start) (`qodercli`) | `auto` permission mode; bypass opt-in | `--permission-mode plan` | `--resume-last`, `--resume <id>` |
 | [`vibe-delegate`](skills/vibe-delegate/SKILL.md) | [Mistral Vibe](https://github.com/mistralai/mistral-vibe) (`vibe`) | `accept-edits`; `--full-access` opt-in | `--plan-only` (`plan` agent) | `--resume-last`, `--session <id>` |
-| [`copilot-delegate`](skills/copilot-delegate/SKILL.md) | [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/copilot-cli) (`copilot`) | `--allow-all-tools` opt-in; headless auto-deny otherwise | `--read-only` (`--mode plan`) | `--resume-last`, `--session <id>` |
 | [`warp-delegate`](skills/warp-delegate/SKILL.md) | [Warp Agent CLI](https://docs.warp.dev/cli/) (`oz`) | full local tools — no sandbox, no permission modes [^none] | — [^none] | `--conversation <id>` |
 | [`zcode-delegate`](skills/zcode-delegate/SKILL.md) | [Z.AI ZCode](https://zcode.z.ai) (`zcode`) [^zcode] | `--mode yolo` | `--read-only` (`plan` mode) | `--resume-last`, `--session <id>` |
 
@@ -201,7 +199,7 @@ review-first loop:
 
 ```text
 Use $claude-delegate to have a separate Claude Code session implement the parser fix, then review and commit it.
-Use $opencode-delegate with --lane feature to implement the billing workflow, then review and commit it.
+Use $grok-delegate with --lane feature to implement the billing workflow, then review and commit it.
 Use $codex-delegate to run this queue of migration tasks through Codex while I review each one.
 ```
 
@@ -461,7 +459,7 @@ Per skill — platform, CLI version, and what the run exercised:
   whole-process-tree timeout/abort cleanup. No live run is recorded: on the machine the relay was
   written on, OpenClaw's agent database needed `openclaw doctor --fix`, which migrates the user's own
   state and was not run. The envelope field names come from the documentation, not from a run.
-- `opencode-delegate`, `vibe-delegate` — contract-tested only: argument validation, bounded version
+- `vibe-delegate` — contract-tested only: argument validation, bounded version
   preflight, missing binary, result parsing, and whole-process-tree timeout/abort cleanup. No
   end-to-end run is recorded here.
 - `cline-delegate` — macOS, `cline` 3.0.52: current-binary unauthenticated plan probe reached
@@ -471,14 +469,6 @@ Per skill — platform, CLI version, and what the run exercised:
   `sessionId`/`finalPath`, bounded version preflight, missing binary, result parsing, and whole-process-tree
   timeout/abort cleanup. The contributor also reported a native Windows 3.0.51 edit run against the
   earlier positional-brief commit; that does not verify this exact stdin-based head on Windows.
-- `copilot-delegate` — Windows, `copilot` 1.0.78: `--read-only` plan-mode run completed with a clean
-  tree and captured session id; `--allow-all-tools` edit run created the requested file; the headless
-  auto-deny path was exercised live (denial detected from the data-wrapped event shape, run reported
-  failed with the `--allow-all-tools` hint); `--session <id>` and `--resume-last` resume runs executed
-  their delta briefs via the directive-wrapped `-p @<file>` prompt. Contract-tested: argv exactness
-  (including the resume directive), denial shape, `--read-only`/`--allow-all-tools` conflict
-  validation, bounded version preflight, missing binary, result parsing, and whole-process-tree
-  timeout/abort cleanup.
 - `delegate-setup` — contract-tested: discover JSON shape, config validate/write/load, whole-lane
   project overlay, global write without creating `.delegate/`, and `--lane` resolve / wrong-skill /
   flag-override against relays. The smoke suite runs live discovery against installed CLIs
@@ -486,7 +476,7 @@ Per skill — platform, CLI version, and what the run exercised:
 
 Not yet verified: native Windows launches for a directly spawned `claude.exe` (the npm `claude.cmd`
 shim path has a run above), exact-head `cline`, `grok`, `kimi`, `muse`,
-`pi`, `qoder`, `vibe`, `omp`, `devin`, `hermes`, and `openclaw` (`codex`/`opencode`/`grok`/`commandcode` have contract-tested `.cmd` shim handling;
+`pi`, `qoder`, `vibe`, `omp`, `devin`, `hermes`, and `openclaw` (`codex`/`grok`/`commandcode` have contract-tested `.cmd` shim handling;
 Cursor serializes a pre-joined, quoted command; Qoder and Vibe target their documented native executables).
 Claude's own shell sandbox is unsupported on native Windows regardless of launch mechanics, upstream
 Vibe officially targets UNIX, and Muse's upstream launcher is UNIX-only. A native Linux `cursor-agent` run is unverified. The full delegate →

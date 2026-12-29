@@ -10,12 +10,11 @@ import { installShim } from './harness/install-shim.mjs';
 
 const server = fileURLToPath(new URL('../skills/codex-background/scripts/server.mjs', import.meta.url));
 const cases = [
-  ...['claude', 'aider', 'grok', 'kimi', 'qoder', 'vibe', 'cursor', 'pi', 'omp', 'copilot', 'warp', 'commandcode'].map(key => ({ key, timeoutOnly: true, args: key === 'aider' ? ['--resume-last'] : key === 'qoder' ? ['--resume', 'opaque-session', '--add-dir', './extra'] : key === 'warp' ? ['--conversation', 'opaque-conversation'] : ['--session', 'opaque-session', ...(['kimi', 'cursor'].includes(key) ? ['--add-dir', './extra'] : [])] })),
+  ...['claude', 'aider', 'grok', 'kimi', 'qoder', 'vibe', 'cursor', 'pi', 'omp', 'warp', 'commandcode'].map(key => ({ key, timeoutOnly: true, args: key === 'aider' ? ['--resume-last'] : key === 'qoder' ? ['--resume', 'opaque-session', '--add-dir', './extra'] : key === 'warp' ? ['--conversation', 'opaque-conversation'] : ['--session', 'opaque-session', ...(['kimi', 'cursor'].includes(key) ? ['--add-dir', './extra'] : [])] })),
   { key: 'agy', mode: 'agy-analysis', args: ['--read-only', '--effort', 'high', '--add-dir', './extra'], expected: ['--effort', 'high'] },
   { key: 'codex', mode: 'capture', args: ['--session', 'thread-abc'], expected: ['resume', 'thread-abc'] },
   { key: 'zcode', mode: 'zcode-success', args: ['--session', 'sess_prior-0', '--disallowed-tools', 'Write,Edit'], expected: ['--resume', 'sess_prior-0'] },
   { key: 'cline', mode: 'cline-success', args: ['--provider', 'fake', '--model', 'fake-model'], expected: ['--model', 'fake-model'] },
-  { key: 'opencode', mode: 'opencode-success', args: ['--model', 'fake/model', '--variant', 'high'], expected: ['--model', 'fake/model#high'] },
 ];
 for (const provider of cases) for (const timedOut of (provider.timeoutOnly ? [true] : [false, true])) test('registered unchanged ' + provider.key + ' relay ' + (timedOut ? 'preserves timeout and process-tree cleanup' : 'preserves native contract'), { timeout: 40000 }, async () => {
   const h = createHarness(); let child;
@@ -26,7 +25,7 @@ for (const provider of cases) for (const timedOut of (provider.timeoutOnly ? [tr
     writeFileSync(registryFile, JSON.stringify({ schema: 'codex-background.registry.v1', hostToolTimeoutSeconds: 90, stateDirectory: join(artifacts, 'state'), workspaceRoots: [h.scratch], artifactRoots: [artifacts], relays: { [provider.key]: h.relayPath(provider.key) } }));
     const capture = join(h.scratch, 'captured.json');
     child = spawn(process.execPath, [server], {
-      env: { ...h.baseEnv, CODEX_BACKGROUND_REGISTRY: registryFile, SMOKE_MODE: timedOut ? 'timeout' : provider.mode, SMOKE_PID_FILE: join(h.scratch, 'implementer.pid'), SMOKE_GRAND_PID_FILE: join(h.scratch, 'grandchild.pid'), SMOKE_ARGS_FILE: capture, SMOKE_FORWARD_ARGS_FILE: join(h.scratch, 'forwarded-args'), SMOKE_VERSION: 'opencode v2.0.11', ZCODE_CLI: join(h.scratch, 'shim', h.WIN ? 'zcode.cmd' : 'zcode') },
+      env: { ...h.baseEnv, CODEX_BACKGROUND_REGISTRY: registryFile, SMOKE_MODE: timedOut ? 'timeout' : provider.mode, SMOKE_PID_FILE: join(h.scratch, 'implementer.pid'), SMOKE_GRAND_PID_FILE: join(h.scratch, 'grandchild.pid'), SMOKE_ARGS_FILE: capture, SMOKE_FORWARD_ARGS_FILE: join(h.scratch, 'forwarded-args'), SMOKE_VERSION: 'fake-cli 2.0.11', ZCODE_CLI: join(h.scratch, 'shim', h.WIN ? 'zcode.cmd' : 'zcode') },
       windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'],
     });
     let stderr = ''; child.stderr.on('data', chunk => { stderr += chunk; });
@@ -58,7 +57,6 @@ for (const provider of cases) for (const timedOut of (provider.timeoutOnly ? [tr
     if (provider.key === 'codex') assert.equal(result.finalMessage, ''); else assert.ok(result.finalMessage.length);
     if (provider.key === 'codex') assert.equal(result.session, 'thread-abc');
     if (provider.key === 'zcode') assert.equal(result.sessionId, 'sess_smoke-1');
-    if (provider.key === 'opencode') assert.equal(result.sessionId, 'ses_smoke_opencode');
     const text = readFileSync(capture, 'utf8');
     const captured = provider.key === 'agy' && h.WIN ? text.split(/\r?\n/).filter(Boolean) : JSON.parse(text);
     const argv = Array.isArray(captured) ? captured : captured.args;

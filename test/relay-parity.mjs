@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const RELAYS = ["claude", "cline", "codex", "opencode", "agy", "grok", "kimi", "muse", "qoder", "vibe", "cursor", "pi", "omp", "aider", "copilot", "warp", "zcode", "commandcode", "devin", "hermes", "openclaw"];
+const RELAYS = ["claude", "cline", "codex", "agy", "grok", "kimi", "muse", "qoder", "vibe", "cursor", "pi", "omp", "aider", "warp", "zcode", "commandcode", "devin", "hermes", "openclaw"];
 const READ_ONLY_TRIPWIRE_RELAYS = ["claude", "grok", "zcode", "commandcode"];
 const SYMBOLS = [
   ["MAX_TIMER_MS", "const", RELAYS],
@@ -27,9 +27,9 @@ const SYMBOLS = [
   ["fingerprintDirtyPaths", "function", READ_ONLY_TRIPWIRE_RELAYS],
   ["changedDirtyPaths", "function", READ_ONLY_TRIPWIRE_RELAYS],
   ["readOnlyVerdict", "function", READ_ONLY_TRIPWIRE_RELAYS],
-  ["MAX_BUFFERED_CHARS", "const", ["claude", "cline", "copilot", "cursor", "grok", "kimi", "muse", "opencode", "pi", "omp", "qoder", "vibe", "warp", "zcode", "commandcode", "devin", "hermes", "openclaw"]],
-  ["makeLineScanner", "function", ["vibe", "copilot", "muse"]],
-  ["makeEventScanner", "function", ["claude", "cline", "cursor", "grok", "kimi", "opencode", "pi", "omp", "qoder", "warp"]],
+  ["MAX_BUFFERED_CHARS", "const", ["claude", "cline", "cursor", "grok", "kimi", "muse", "pi", "omp", "qoder", "vibe", "warp", "zcode", "commandcode", "devin", "hermes", "openclaw"]],
+  ["makeLineScanner", "function", ["vibe", "muse"]],
+  ["makeEventScanner", "function", ["claude", "cline", "cursor", "grok", "kimi", "pi", "omp", "qoder", "warp"]],
 ];
 
 // A symbol list that omits a relay which DEFINES that symbol is a silent hole:

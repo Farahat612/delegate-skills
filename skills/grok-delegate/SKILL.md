@@ -26,8 +26,8 @@ write the brief and own the judgment; Grok does the typing under an explicit aut
 verify and commit.
 
 Nothing here is specific to one orchestrating agent. The loop needs only the ability to run a shell
-command and read a file, so it works the same whether you are Claude Code, Cursor, OpenCode with a
-selected model, or any comparable agent. (It is designed for Claude Code and Cursor; treat other
+command and read a file, so it works the same whether you are Claude Code, Cursor,
+or any comparable agent. (It is designed for Claude Code and Cursor; treat other
 orchestrators as designed-for, not yet proven.)
 
 ## When NOT to use this

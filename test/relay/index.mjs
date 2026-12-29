@@ -5,7 +5,6 @@ import { runCline } from "./cline.mjs";
 import { runAgy } from "./agy.mjs";
 import { runCursor } from "./cursor.mjs";
 import { runVibe } from "./vibe.mjs";
-import { runOpencode } from "./opencode.mjs";
 import { runAtomic } from "./atomic.mjs";
 import { runPreflight } from "./preflight.mjs";
 import { runTimeoutBounds } from "./timeout-bounds.mjs";
@@ -19,7 +18,6 @@ import { runAbort } from "./abort.mjs";
 import { runOrphanStdio } from "./orphan-stdio.mjs";
 import { runDelegateSetup } from "./delegate-setup.mjs";
 import { runAider } from "./aider.mjs";
-import { runCopilot } from "./copilot.mjs";
 import { runCommandcode } from "./commandcode.mjs";
 import { runZcode } from "./zcode.mjs";
 import { runGrokGitTrust } from "./grok-git-trust.mjs";
@@ -36,7 +34,6 @@ export const runners = [
   ["agy", runAgy],
   ["cursor", runCursor],
   ["vibe", runVibe],
-  ["opencode", runOpencode],
   ["atomic", runAtomic],
   ["preflight", runPreflight],
   ["timeout-bounds", runTimeoutBounds],
@@ -45,7 +42,6 @@ export const runners = [
   ["omp", runOmp],
   ["claude", runClaude],
   ["aider", runAider],
-  ["copilot", runCopilot],
   ["commandcode", runCommandcode],
   ["read-only-tripwire", runReadOnlyTripwire],
   ["grok-git-trust", runGrokGitTrust],

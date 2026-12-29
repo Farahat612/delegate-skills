@@ -52,7 +52,7 @@ function setup(suffix = '') {
   const workspace = join(root, 'work'), artifacts = join(root, 'artifacts'), state = join(artifacts, 'state');
   mkdirSync(workspace); mkdirSync(artifacts);
   const relays = {};
-  for (const key of ['agy', 'codex', 'zcode', 'cline', 'opencode']) {
+  for (const key of ['agy', 'codex', 'zcode', 'cline', 'grok']) {
     const scripts = join(root, key + '-delegate', 'scripts'); mkdirSync(scripts, { recursive: true });
     relays[key] = join(scripts, 'relay.mjs'); writeFileSync(relays[key], fixture);
   }

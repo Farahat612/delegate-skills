@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const args = process.argv.slice(2);
-// A relay whose behavior gates on the probed CLI version (opencode 1.x --variant vs
-// 2.x model#variant) drives the gate by overriding the version string here.
+// A relay whose behavior gates on the probed CLI version drives the gate by
+// overriding the version string here.
 const fakeVersion = process.env.SMOKE_VERSION || "fake-cli 0.0.0-smoke";
 const capturedEnv = () => Object.fromEntries(
   ["PATH", "HOME", "SMOKE_PROVIDER_TOKEN", "SMOKE_SECRET_TOKEN"]
@@ -507,17 +507,6 @@ if (["omp-success", "omp-error"].includes(process.env.SMOKE_MODE)) {
     // The real CLI exits 0 for a clean run even when the task did not finish.
     process.exit(0);
   });
-} else if (process.env.SMOKE_MODE === "copilot-success") {
-  fs.writeFileSync(process.env.SMOKE_ARGS_FILE, JSON.stringify(args));
-  console.log(JSON.stringify({ type: "assistant.message", data: { content: "working" }, ephemeral: false }));
-  console.log(JSON.stringify({ type: "assistant.message", data: { content: "fake copilot completed" }, ephemeral: false }));
-  console.log(JSON.stringify({ type: "result", sessionId: "copilot-session-1", exitCode: 0, usage: { codeChanges: { linesAdded: 5, linesRemoved: 2, filesModified: ["src/main.js"] } } }));
-  process.exit(0);
-} else if (process.env.SMOKE_MODE === "copilot-denied") {
-  fs.writeFileSync(process.env.SMOKE_ARGS_FILE, JSON.stringify(args));
-  console.log(JSON.stringify({ type: "tool.execution_complete", data: { success: false, error: { message: "Permission denied and could not request permission from user", code: "denied" } } }));
-  console.log(JSON.stringify({ type: "result", sessionId: "copilot-session-denied", exitCode: 0, usage: { codeChanges: { linesAdded: 0, linesRemoved: 0, filesModified: [] } } }));
-  process.exit(0);
 } else if (["cursor-success", "claude-success", "claude-read-only-write", "claude-read-only-clean", "claude-read-only-append", "claude-chunked"].includes(process.env.SMOKE_MODE)) {
   let brief = "";
   process.stdin.setEncoding("utf8");
@@ -614,23 +603,6 @@ if (["omp-success", "omp-error"].includes(process.env.SMOKE_MODE)) {
         sessionId: "openclaw-smoke-session",
       }));
     process.exit(mode === "openclaw-failed" ? 1 : mode === "openclaw-deadline" ? 2 : 0);
-  });
-} else if (process.env.SMOKE_MODE === "opencode-success") {
-  let brief = "";
-  process.stdin.setEncoding("utf8");
-  process.stdin.on("data", (chunk) => { brief += chunk; });
-  process.stdin.on("end", () => {
-    fs.writeFileSync(process.env.SMOKE_ARGS_FILE, JSON.stringify({ args, brief }));
-    const sid = "ses_smoke_opencode";
-    const emit = (value) => fs.writeSync(1, `${JSON.stringify(value)}\n`);
-    emit({ type: "step_start", sessionID: sid, part: { type: "step-start" } });
-    // Streamed updates to one part must replace, not duplicate: the relay keys text by part.id.
-    emit({ type: "text", sessionID: sid, part: { id: "prt_1", type: "text", text: "fake opencode" } });
-    emit({ type: "text", sessionID: sid, part: { id: "prt_1", type: "text", text: "fake opencode completed" } });
-    emit({ type: "text", sessionID: sid, part: { id: "prt_2", type: "text", text: " — second segment" } });
-    emit({ type: "step_finish", sessionID: sid, part: { type: "step-finish", cost: 0.001 } });
-    emit({ type: "step_finish", sessionID: sid, part: { type: "step-finish", cost: 0.0025 } });
-    process.exit(0);
   });
 } else if (["muse-success", "muse-unfinished"].includes(process.env.SMOKE_MODE)) {
   if (process.env.SMOKE_ARGS_FILE) fs.writeFileSync(process.env.SMOKE_ARGS_FILE, JSON.stringify(args));

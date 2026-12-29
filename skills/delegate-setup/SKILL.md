@@ -2,7 +2,7 @@
 name: delegate-setup
 description: >-
   Configure delegation fleet lanes: which implementer CLI handles which kind of work,
-  with optional model and effort (or variant) dials. Discovers installed CLIs, proposes
+  with optional model and effort dials. Discovers installed CLIs, proposes
   a lane map for user approval, and writes global or project config only after explicit
   yes. Use when the user asks to set up, configure, or reconfigure delegation lanes,
   a fleet of lanes, or which implementer handles feature/tests/ui work — not for
@@ -22,18 +22,17 @@ This skill does **not** dispatch coding work. It only authors the lane map.
 
 One concept: **lanes**. Never say “routes.”
 
-Example lane: **feature** → implementer `opencode`, model `opencode/grok`, variant `high`
-(OpenCode uses `variant` for reasoning intensity, not `effort`).
+Example lane: **feature** → implementer `grok`, model `fake/model`, effort `high`.
 
 ## When NOT to use this
 
 - The user wants a task implemented — use the matching `*-delegate` skill instead.
-- A one-off model change on a single dispatch — pass `--model` / `--effort` / `--variant` on that relay.
+- A one-off model change on a single dispatch — pass `--model` / `--effort` on that relay.
 
 ## Hard rules
 
 1. Every lane **must** include `implementer`.
-2. Put dials on the same object (`model`, `effort` or `variant`, …) only if that implementer supports them — see [references/schema.md](references/schema.md).
+2. Put dials on the same object (`model`, `effort`, …) only if that implementer supports them — see [references/schema.md](references/schema.md).
 3. Show a human-readable lane table **and** the full JSON before every write; re-show after every tweak.
 4. Write **only** after an explicit approval (“yes”, “approve”, “write it”).
 5. Ask scope unless already clear: **global** (all projects) vs **this repo only**. Never create a project file just because cwd is a git repo. If there is no git repo, default to global and say so.
@@ -99,7 +98,7 @@ decide:
 - **Quick defaults** — the user hired your opinion. A full map is legitimate, dials included; label
   every lane `my opinion`, say plainly that the map is your opinion, and keep it cheap to revise.
 - **Interview / usage scan** — evidence modes, so **every** dial is gated (rule 7): set one only from
-  the user’s answer, or where the schema requires it (opencode lanes require `model`). Omitting is
+  the user’s answer, or where the schema requires it. Omitting is
   always safe — every dial has a default the user already lives with, and a CLI’s configured default
   is their standing choice, better evidence than your priors. Choosing which installed implementer
   gets a lane is still yours — Basis `my opinion` — but a dial that raises spend is not: offer your
@@ -140,9 +139,9 @@ Then propose the lanes. Name them after the work the user described; fall back t
 
 Show:
 
-| Lane | Implementer | Model | Effort / variant | Basis | Source (if updating) |
+| Lane | Implementer | Model | Effort | Basis | Source (if updating) |
 | --- | --- | --- | --- | --- | --- |
-| feature | opencode | opencode/grok | variant: high | your answer + schema requirement | — |
+| feature | grok | fake/model | high | your answer | — |
 | tests | codex | — | — | usage data | — |
 | ui | claude | — | — | my opinion (implementer) | — |
 
@@ -190,7 +189,7 @@ before/after is enough.
 
 Stop after confirming. Tell the user the map is ready. For later work: read the lane’s
 `implementer`, load that `*-delegate` skill, and dispatch with `--lane <name>` (explicit
-`--model` / `--effort` / `--variant` still win when passed). Do not start a delegate task
+`--model` / `--effort` still win when passed). Do not start a delegate task
 unless they ask.
 
 ## Reconfigure

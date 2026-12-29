@@ -7,7 +7,7 @@
  * review. The orchestrator runs this one command and reads the result JSON —
  * every Codex-specific mechanic lives in here, which keeps the skill
  * orchestrator-agnostic. Verified on Claude Code; other shell-capable agents
- * (OpenCode, Cursor, …) are designed-for but not yet verified.
+ * (Cursor, …) are designed-for but not yet verified.
  *
  * Trust posture: relay.mjs itself makes no network calls, reads or writes no
  * credentials, and sends no telemetry; it has no dependencies (Node built-ins

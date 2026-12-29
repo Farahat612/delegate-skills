@@ -21,8 +21,8 @@ You write the brief and own the judgment; Command Code does the typing in your w
 verify and commit.
 
 Nothing here is specific to one orchestrating agent. The loop needs only the ability to run a shell
-command and read a file, so it works the same whether you are Claude Code, OpenCode with a selected
-model, or any comparable agent. (It is designed for and run on Claude Code; treat other orchestrators
+command and read a file, so it works the same whether you are Claude Code
+or any comparable agent. (It is designed for and run on Claude Code; treat other orchestrators
 as designed-for, not yet proven.)
 
 ## When NOT to use this
