@@ -951,7 +951,7 @@ function spawnShellLaunch(binary, argv, options, useShell) {
   if (!useShell) return spawn(binary, argv, options);
   // Node 24 warns when shell:true is paired with an args array. The args here
   // are already token-validated or quoted for cmd.exe, so serialize them once.
-  return spawn([binary, ...argv].join(" "), { ...options, shell: true });
+  return spawn([binary, ...argv].join(" "), { ...options, shell: true, windowsHide: true });
 }
 
 function dispatchToGrok(opts, run, writeResult) {

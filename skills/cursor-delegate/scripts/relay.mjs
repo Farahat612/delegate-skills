@@ -545,7 +545,7 @@ function dispatchToCursor(opts, brief, run, writeResult) {
   // child leads a new process group so killChild can fell the whole tree.
   const argv = buildArgv(opts);
   const child = process.platform === "win32"
-    ? spawn(["cursor-agent", ...argv].join(" "), { cwd: opts.cd, stdio: ["pipe", "pipe", "pipe"], shell: true })
+    ? spawn(["cursor-agent", ...argv].join(" "), { cwd: opts.cd, stdio: ["pipe", "pipe", "pipe"], shell: true, windowsHide: true })
     : spawn("cursor-agent", argv, { cwd: opts.cd, stdio: ["pipe", "pipe", "pipe"], detached: true });
 
   let sessionId = null;
